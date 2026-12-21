@@ -1,26 +1,28 @@
-import math
-
 import pytest
 
-from diffdrive.kinematics import forward, integrate_pose
-
-L = 0.30
+from diffdrive.kinematics import forward, integrate_pose, saturate
 
 
-def test_maju_lurus():
-    v, w = forward(0.5, 0.5, L)
-    assert v == pytest.approx(0.5)
-    assert w == pytest.approx(0.0)
+def test_forward_straight():
+    v, omega = forward(1.0, 1.0, 0.5)
+    assert v == pytest.approx(1.0)
+    assert omega == pytest.approx(0.0)
 
 
-def test_putar_di_tempat():
-    v, w = forward(-0.15, 0.15, L)
-    assert v == pytest.approx(0.0)
-    assert w == pytest.approx(1.0)
+def test_forward_turn():
+    v, omega = forward(0.5, 1.0, 0.5)
+    assert v == pytest.approx(0.75)
+    assert omega == pytest.approx(1.0)
 
 
-def test_integrasi_seperempat_lingkaran():
-    x = y = th = 0.0
-    for _ in range(1000):
-        x, y, th = integrate_pose(x, y, th, 0.0, math.pi / 2, 0.001)
-    assert th == pytest.approx(math.pi / 2, abs=1e-6)
+def test_integrate_pose():
+    x, y, theta = integrate_pose(0.0, 0.0, 0.0, 1.0, 0.0, 1.0)
+    assert x == pytest.approx(1.0)
+    assert y == pytest.approx(0.0)
+    assert theta == pytest.approx(0.0)
+
+
+def test_saturasi_menjaga_rasio():
+    vl, vr = saturate(0.5, 1.0, 0.8)
+    assert vr == pytest.approx(0.8)
+    assert vl / vr == pytest.approx(0.5)

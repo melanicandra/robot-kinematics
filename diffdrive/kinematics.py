@@ -1,18 +1,34 @@
-"""Kinematika robot differential drive."""
-
 import math
 
 
 def forward(v_left: float, v_right: float, wheel_base: float) -> tuple[float, float]:
-    """Kecepatan roda menjadi kecepatan linier dan sudut."""
+    """Menghitung kecepatan linear dan angular robot."""
     v = (v_right + v_left) / 2.0
-    w = (v_right - v_left) / wheel_base
-    return v, w
+    omega = (v_right - v_left) / wheel_base
+    return v, omega
 
 
-def integrate_pose(x: float, y: float, theta: float, v: float, w: float, dt: float):
-    """Perbarui pose dengan integrasi Euler."""
-    x += v * math.cos(theta) * dt
-    y += v * math.sin(theta) * dt
-    theta = math.atan2(math.sin(theta + w * dt), math.cos(theta + w * dt))
-    return x, y, theta
+def integrate_pose(
+    x: float,
+    y: float,
+    theta: float,
+    v: float,
+    omega: float,
+    dt: float,
+) -> tuple[float, float, float]:
+    """Mengintegrasikan pose robot berdasarkan kecepatannya."""
+    x_new = x + v * math.cos(theta) * dt
+    y_new = y + v * math.sin(theta) * dt
+    theta_new = theta + omega * dt
+    return x_new, y_new, theta_new
+
+
+def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]:
+    """Skalakan kedua roda secara proporsional agar tidak melebihi v_max."""
+    peak = max(abs(v_left), abs(v_right))
+
+    if peak <= v_max:
+        return v_left, v_right
+
+    k = v_max / peak
+    return v_left * k, v_right * k
