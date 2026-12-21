@@ -33,3 +33,17 @@ def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]
         return v_left, v_right
     k = v_max / peak
     return v_left * k, v_right * k
+
+def odometry_from_ticks(
+    ticks_left: int,
+    ticks_right: int,
+    ticks_per_rev: int,
+    wheel_radius: float,
+    wheel_base: float,
+) -> tuple[float, float]:
+    """Hitung perpindahan linier ds (m) dan sudut dtheta (rad) dari selisih tick encoder."""
+    dist_left = 2.0 * math.pi * wheel_radius * (ticks_left / ticks_per_rev)
+    dist_right = 2.0 * math.pi * wheel_radius * (ticks_right / ticks_per_rev)
+    ds = (dist_right + dist_left) / 2.0
+    dtheta = (dist_right - dist_left) / wheel_base
+    return ds, dtheta
