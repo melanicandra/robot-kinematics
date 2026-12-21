@@ -2,8 +2,7 @@ import math
 
 import pytest
 
-from diffdrive.kinematics import forward, integrate_pose, inverse
-from diffdrive.kinematics import forward, integrate_pose, saturate
+from diffdrive.kinematics import forward, integrate_pose, inverse, saturate
 
 L = 0.30
 

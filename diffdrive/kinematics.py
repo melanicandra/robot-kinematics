@@ -1,6 +1,5 @@
 """Kinematika robot differential drive."""
 
-import os
 import math
 
 
@@ -25,9 +24,10 @@ def inverse(v: float, w: float, wheel_base: float) -> tuple[float, float]:
     return v_left, v_right
 
 def saturate(v_left: float, v_right: float, v_max: float) -> tuple[float, float]:
- """Skalakan kedua roda secara proporsional agar tidak melebihi v_max.
- Rasio kiri/kanan dipertahankan sehingga arah belok robot tidak berubah.
- """
+    """Skalakan kedua roda secara proporsional agar tidak melebihi v_max.
+
+    Rasio kiri/kanan dipertahankan sehingga arah belok robot tidak berubah.
+    """
     peak = max(abs(v_left), abs(v_right))
     if peak <= v_max:
         return v_left, v_right
